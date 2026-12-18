@@ -37,22 +37,30 @@ drinks = menu["drinks"]
 drink_names = list(drinks.keys())
 orders = load_orders()
 
-with st.form("order_form", clear_on_submit=True):
-    seat_name = st.text_input("座號／姓名", placeholder="例如：16 王小明")
-    drink_name = st.selectbox("選擇飲品", drink_names)
-    st.caption(f"價格：{drinks[drink_name]} 元")
-    sweetness = st.selectbox("甜度", menu["sweetness_options"])
-    ice = st.selectbox("冰塊", menu["ice_options"])
-    submitted = st.form_submit_button("送出訂單", type="primary")
+seat_number = st.number_input("座號", min_value=1, max_value=40, step=1)
+student_name = st.text_input("姓名", placeholder="例如：王小明")
+drink_name = st.selectbox("選擇飲品", drink_names)
+st.caption(f"價格：{drinks[drink_name]} 元")
+sweetness = st.selectbox("甜度", menu["sweetness_options"])
+ice = st.selectbox("冰塊", menu["ice_options"])
+submitted = st.button("送出訂單", type="primary")
 
 if submitted:
-    if not seat_name.strip():
-        st.error("請填寫座號／姓名。")
+    if not student_name.strip():
+        st.error("請填寫姓名。")
+    elif any(
+        order.get("seat_number") == int(seat_number)
+        and order.get("student_name", "").strip().casefold()
+        == student_name.strip().casefold()
+        for order in orders
+    ):
+        st.error("這個座號與姓名已經送出過訂單。")
     else:
         orders.append(
             {
                 "id": datetime.now().strftime("%Y%m%d%H%M%S%f"),
-                "seat_name": seat_name.strip(),
+                "seat_number": int(seat_number),
+                "student_name": student_name.strip(),
                 "drink_name": drink_name,
                 "sweetness": sweetness,
                 "ice": ice,
@@ -66,8 +74,12 @@ st.subheader("目前訂單列表")
 orders = load_orders()
 if orders:
     for order in orders:
+        if "seat_number" in order:
+            customer = f"{order['seat_number']} 號 {order['student_name']}"
+        else:
+            customer = order.get("seat_name", "")
         st.write(
-            f"{order['seat_name']}｜{order['drink_name']}｜"
+            f"{customer}｜{order['drink_name']}｜"
             f"{order.get('sweetness', '未選')}｜{order.get('ice', '未選')}｜"
             f"{order['price']} 元"
         )
