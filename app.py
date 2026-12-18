@@ -41,6 +41,8 @@ with st.form("order_form", clear_on_submit=True):
     seat_name = st.text_input("座號／姓名", placeholder="例如：16 王小明")
     drink_name = st.selectbox("選擇飲品", drink_names)
     st.caption(f"價格：{drinks[drink_name]} 元")
+    sweetness = st.selectbox("甜度", menu["sweetness_options"])
+    ice = st.selectbox("冰塊", menu["ice_options"])
     submitted = st.form_submit_button("送出訂單", type="primary")
 
 if submitted:
@@ -52,6 +54,8 @@ if submitted:
                 "id": datetime.now().strftime("%Y%m%d%H%M%S%f"),
                 "seat_name": seat_name.strip(),
                 "drink_name": drink_name,
+                "sweetness": sweetness,
+                "ice": ice,
                 "price": drinks[drink_name],
             }
         )
@@ -63,7 +67,9 @@ orders = load_orders()
 if orders:
     for order in orders:
         st.write(
-            f"{order['seat_name']}｜{order['drink_name']}｜{order['price']} 元"
+            f"{order['seat_name']}｜{order['drink_name']}｜"
+            f"{order.get('sweetness', '未選')}｜{order.get('ice', '未選')}｜"
+            f"{order['price']} 元"
         )
 else:
     st.info("目前還沒有訂單。")
